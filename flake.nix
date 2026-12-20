@@ -17,7 +17,7 @@
       packages = forAllSystems (pkgs: rec {
         lfn = pkgs.stdenvNoCC.mkDerivation {
           pname = "lfn";
-          version = "0-unstable-${self.shortRev or self.dirtyShortRev or "dirty"}";
+          version = "2.0.0-unstable-${self.shortRev or self.dirtyShortRev or "dirty"}";
           src = ./.;
           nativeBuildInputs = [ pkgs.makeWrapper ];
           dontBuild = true;

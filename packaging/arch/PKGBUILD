@@ -1,7 +1,7 @@
 # Maintainer: SilverX <serainox@gmail.com>
-pkgname=lfn-git
+pkgname=lfn
 _repo=Linux-From-Something
-pkgver=r0.0000000
+pkgver=2.0.0
 pkgrel=1
 pkgdesc="Linux From Nothing 2.0: staged, idempotent build driver for a from-scratch Linux guest (Arch host edition)"
 arch=('any')
@@ -13,16 +13,16 @@ makedepends=('git')
 optdepends=('pahole: CONFIG_DEBUG_INFO_BTF kernels'
             'texinfo: GNU docs (the build skips them by default)'
             'grub: Phase 5 BIOS bootloader stage')
-provides=('lfn')
-conflicts=('lfn')
+conflicts=('lfn-git')
+replaces=('lfn-git')
 source=("git+$url.git")
 sha256sums=('SKIP')
 
 pkgver() {
   cd "$_repo"
-  ( set -o pipefail
-    git describe --long --tags --abbrev=7 2>/dev/null | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g' ||
-    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)" )
+  # The version is the last v* tag, plus .r<commits>.<hash> when there are commits after it.
+  git describe --long --tags --abbrev=7 --match 'v[0-9]*' |
+    sed -E 's/^v//; s/-([0-9]+)-g([0-9a-f]+)$/.r\1.\2/; s/\.r0\.[0-9a-f]+$//; s/-//g'
 }
 
 package() {
