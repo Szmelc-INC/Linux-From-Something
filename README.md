@@ -110,6 +110,7 @@ guest, LFN builds its own software, on itself, from upstream tarballs. Test
 ## Using it
 
 ```bash
+./lfn                      # show the help (builds nothing)
 ./lfn list                 # every stage and whether it is done
 ./lfn build                # run everything still pending
 ./lfn build 72-gcc         # or just one — by number, by name, or by both

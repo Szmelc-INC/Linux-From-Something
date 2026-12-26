@@ -13,6 +13,7 @@ serial-console test harness that boots the guest and asserts it actually works.
 ## Commands
 
 ```bash
+./lfn                      # show the help (builds nothing)
 ./lfn list                 # every stage and whether it's done (stamped)
 ./lfn build                # run all pending stages in order
 ./lfn build 72-gcc         # run one stage — by number, by name, or "num-name"
