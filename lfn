@@ -1,17 +1,35 @@
 #!/usr/bin/env bash
 # lfn — build driver for "Linux From Nothing", Arch host edition.
 #
-#   ./lfn list                 show all stages and their state
-#   ./lfn build [stage...]     run stages (default: everything not yet stamped)
-#   ./lfn redo <stage>...      clear stamps and rebuild those stages
-#   ./lfn boot [--disk]        boot the guest interactively
-#   ./lfn test [name]          run an automated boot test
-#   ./lfn shell                open a host shell with the build env exported
-#   ./lfn status               summarise the tree
-#
+# Without arguments it only prints the help below; building needs `lfn build`.
 # Everything is idempotent: a finished stage leaves a stamp and is skipped.
 
 set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+lfn — build driver for "Linux From Nothing", Arch host edition
+
+Usage: lfn <command> [args]
+
+  list                 show all stages and their state
+  build [stage...]     run stages (default: everything not yet stamped)
+  redo <stage>...      clear stamps and rebuild those stages
+  status               summarise the tree
+  check                verify that every dynamic link resolves inside the tree
+  boot [--disk]        boot the guest interactively
+  test [name]          run the automated boot tests (default: all)
+  shell                open a host shell with the build env exported
+  help, -h, --help     show this help
+
+Without a command it prints this help and touches nothing.
+EOF
+}
+
+# Before the setup below, so that asking for help never creates the work tree.
+case "${1:-help}" in
+  help|-h|--help) usage; exit 0 ;;
+esac
 
 LFN_PROJ=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export LFN_PROJ
@@ -114,7 +132,7 @@ cmd_status() {
   echo; cmd_list
 }
 
-case "${1:-build}" in
+case "$1" in
   list)   shift; cmd_list "$@" ;;
   build)  shift; cmd_build "$@" ;;
   redo)   shift; cmd_redo "$@" ;;
@@ -123,5 +141,5 @@ case "${1:-build}" in
   test)   shift; exec bash "$LFN_PROJ/scripts/test.sh" "$@" ;;
   shell)  shift; exec "${SHELL:-/bin/bash}" ;;
   check)  shift; check_links "$@" && ok "all dynamic links resolve inside the tree" ;;
-  *) die "usage: lfn {list|build|redo|status|boot|test|check} ..." ;;
+  *) die "unknown command: $1 (see lfn --help)" ;;
 esac
